@@ -36,6 +36,21 @@ module ADT
         lists
       end
 
+      # Depth-first alternative to list_of_depths. Push the right child
+      # first so the left subtree is visited first at every depth.
+      def list_of_depths_dfs
+        lists = []
+        stack = [[self, 0]]
+        until stack.empty?
+          node, depth = stack.pop
+          lists[depth] ||= ADT::SingleLinkedList.new
+          lists[depth].add(node.data)
+          stack << [node.right, depth + 1] if node.right
+          stack << [node.left, depth + 1] if node.left
+        end
+        lists
+      end
+
       # Q4.4) Check Balanced: Implement a function to test if a binary tree is balanced. For the purposes of this
       # question, a balanced tree is defined to be a tree such that the heights of the two subtrees of any node never
       # differ by more than one.

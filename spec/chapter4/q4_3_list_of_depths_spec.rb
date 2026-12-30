@@ -80,3 +80,33 @@ describe "TreeNode#list_of_depths" do
     end
   end
 end
+
+describe "TreeNode#list_of_depths_dfs" do
+  it "keeps siblings in left-to-right order even with gaps" do
+    root = ADT::BinaryTree::Node.new(1)
+    root.insert_left(ADT::BinaryTree::Node.new(2))
+    root.insert_right(ADT::BinaryTree::Node.new(3))
+    root.left.insert_right(ADT::BinaryTree::Node.new(4))
+    root.right.insert_left(ADT::BinaryTree::Node.new(5))
+
+    lists = root.list_of_depths_dfs
+    expect(lists).to all(be_a(ADT::SingleLinkedList))
+    expect(lists.map(&:to_a)).to eq([[1], [2, 3], [4, 5]])
+  end
+
+  it "returns one list for a leaf" do
+    root = ADT::BinaryTree::Node.new(42)
+    expect(root.list_of_depths_dfs.map(&:to_a)).to eq([[42]])
+  end
+
+  it "matches the breadth-first traversal for a one-sided tree" do
+    root = ADT::BinaryTree::Node.new(0)
+    node = root
+    1.upto(100) do |value|
+      node.insert_right(ADT::BinaryTree::Node.new(value))
+      node = node.right
+    end
+
+    expect(root.list_of_depths_dfs.map(&:to_a)).to eq(root.list_of_depths.map(&:to_a))
+  end
+end
